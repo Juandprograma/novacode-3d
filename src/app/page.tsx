@@ -23,7 +23,7 @@ export default function Home() {
   const [vehicleRotation, setVehicleRotation] = useState(Math.PI);
   const cameraTargetRef = useRef(new THREE.Vector3(0, 0.5, 0));
   const cameraFocusRef = useRef<THREE.Vector3 | null>(null);
-  const vehicleTeleportRef = useRef<THREE.Vector3 | null>(null);
+  const [vehicleTeleportTarget, setVehicleTeleportTarget] = useState<THREE.Vector3 | null>(null);
   const lastInputTimeRef = useRef(Date.now());
   const [showIdleArrow, setShowIdleArrow] = useState(false);
 
@@ -57,21 +57,14 @@ export default function Home() {
     setVehicleRotation(rotation);
   }, []);
 
-  // Navigation handlers
-  const navigateTo = useCallback((targetName: keyof typeof NAV_TARGETS) => {
-    const target = NAV_TARGETS[targetName];
-    cameraFocusRef.current = target.clone();
-    setTimeout(() => { cameraFocusRef.current = null; }, 2000);
-  }, []);
-
+  // Navigation handler
   const teleportTo = useCallback((targetName: keyof typeof NAV_TARGETS) => {
     const target = NAV_TARGETS[targetName];
-    vehicleTeleportRef.current = target.clone();
-    setTimeout(() => { vehicleTeleportRef.current = null; }, 100);
+    setVehicleTeleportTarget(target.clone());
   }, []);
 
   const handleTeleportComplete = useCallback(() => {
-    vehicleTeleportRef.current = null;
+    setVehicleTeleportTarget(null);
   }, []);
 
   // Station activation handler for panels
@@ -115,7 +108,7 @@ export default function Home() {
             controls={controls}
             onPositionUpdate={handlePositionUpdate}
             onRotationUpdate={handleRotationUpdate}
-            teleportTarget={vehicleTeleportRef.current}
+            teleportTarget={vehicleTeleportTarget}
             onTeleportComplete={handleTeleportComplete}
           />
           <Stations 
@@ -137,7 +130,7 @@ export default function Home() {
       {/* UI Overlay */}
       <UI 
         setMobileControl={setMobileControl}
-        onNavigate={navigateTo}
+        onNavigate={teleportTo}
       />
 
       {/* Station Panels - Side Panel UI (z-500) */}
@@ -146,6 +139,7 @@ export default function Home() {
           vehiclePosition={vehiclePosition}
           activeStation={activeStation}
           onClose={handleClosePanel}
+          onNavigate={teleportTo}
         />
       </div>
 
@@ -217,7 +211,7 @@ NovaCode, operado por Juan Diego Mahecha Camargo en Bogotá, Colombia,
 ofrece servicios de desarrollo web, software y diseño interactivo. Al acceder a
 este sitio, el usuario acepta los términos aquí descritos.
 <br>
-2. Propiedad Intelectual
+Propiedad Intelectual
 Todo el contenido, diseño, código fuente, gráficos y elementos interactivos
 presentes en los sitios web desarrollados por NovaCode son propiedad
 exclusiva de sus respectivos dueños o de Juan Diego Mahecha Camargo, bajo
@@ -240,11 +234,11 @@ No compartimos, vendemos ni alquilamos su información personal a terceros sin s
         onClose={handleClosePolicy}
         title="Cookies"
         content="<p>
-4. Cookies y Tecnologías de Seguimiento
+Cookies y Tecnologías de Seguimiento
 NovaCode puede utilizar tecnologías estándar de análisis web para entender
 cómo se utilizan nuestras plataformas y optimizar el rendimiento técnico.
 <br>
-5. Modificaciones
+Modificaciones
 NovaCode se reserva el derecho de modificar estos términos en cualquier
 momento. La versión vigente será publicada directamente en este espacio.
 Contacto: Para cualquier consulta sobre estas políticas, puede ponerse en

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Code2, MessageCircle, Menu, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { ControlState } from "@/types";
+import { CONTACT } from "@/constants/profile";
 interface UIProps {
   setMobileControl: (control: keyof ControlState, value: boolean) => void;
   onNavigate?: (target: "inicio" | "hero" | "diferencial" | "proyectos" | "perfil" | "cierre") => void;
@@ -57,7 +58,7 @@ export function UI({ setMobileControl, onNavigate }: UIProps) {
               CONTACTO
             </button>
             <button
-              onClick={() => window.open("https://wa.me/573006779183?text=Hola%20Juan%20Diego,%20vengo%20de%20tu%20web%20Novacode%20y%20quiero%20una%20consultor%C3%ADa", "_blank")}
+              onClick={() => window.open(CONTACT.whatsappUrl, "_blank")}
               className="flex items-center gap-2 px-4 py-2 bg-novacode-gold text-black text-sm font-medium rounded hover:bg-novacode-goldLight transition-colors min-h-[44px]"
               style={{ fontFamily: "'JetBrains Mono', monospace" }}
             >
@@ -100,7 +101,7 @@ export function UI({ setMobileControl, onNavigate }: UIProps) {
               CONTACTO
             </button>
             <button
-              onClick={() => window.open("https://wa.me/573006779183?text=Hola%20Juan%20Diego,%20vengo%20de%20tu%20web%20Novacode%20y%20quiero%20una%20consultor%C3%ADa", "_blank")}
+              onClick={() => window.open(CONTACT.whatsappUrl, "_blank")}
               className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 bg-novacode-gold text-black text-sm font-medium rounded min-h-[44px]"
             >
               <MessageCircle className="w-4 h-4" />

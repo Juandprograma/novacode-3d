@@ -1,165 +1,87 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Rocket, ExternalLink, MessageCircle, Code2, Cpu, Image as ImageIcon, Brain, Sparkles, LucideIcon } from "lucide-react";
+import {
+  X,
+  Rocket,
+  ExternalLink,
+  MessageCircle,
+  Code2,
+  Server,
+  Cloud,
+  Gauge,
+  Github,
+  Instagram,
+  Mail,
+  Globe,
+  Sparkles,
+  LucideIcon,
+} from "lucide-react";
 import * as THREE from "three";
+import { STATION_CONTENT } from "@/constants/stations";
+import type {
+  EducationItem,
+  ExperienceItem,
+  PanelButton,
+  PanelButtonIcon,
+  PanelStyle,
+  ProjectItem,
+  SocialIcon,
+  SocialLink,
+  StackCategory,
+  StackIcon,
+  StationId,
+  StationPanelContent,
+} from "@/types";
 
 interface StationPanelsProps {
   vehiclePosition: THREE.Vector3;
   activeStation: string | null;
   onClose: () => void;
+  /** Teletransporta el vehículo a una estación (usado por botones internos de navegación) */
+  onNavigate?: (target: StationId) => void;
 }
 
-interface ButtonConfig {
-  label: string;
-  icon: LucideIcon;
-  url: string;
-  primary: boolean;
-}
-
-interface TechConfig {
-  name: string;
-  icon: string;
-  desc: string;
-}
-
-interface ProjectConfig {
-  name: string;
-  desc: string;
-  tags: string[];
-  highlight: boolean;
-}
-
-interface ProfileConfig {
-  name: string;
-  role: string;
-  semestre: string;
-  location: string;
-}
-
-interface EcosystemItem {
-  name: string;
-  role: string;
-}
-
-interface CTAConfig {
-  text: string;
-  url: string;
-}
-
-interface StationContent {
-  id: string;
-  title: string;
-  subtitle: string;
-  style: string;
-  description?: string;
-  buttons?: ButtonConfig[];
-  techs?: TechConfig[];
-  projects?: ProjectConfig[];
-  profile?: ProfileConfig;
-  ecosystem?: EcosystemItem[];
-  cta?: CTAConfig;
-  benefits?: string[];
-}
-
-// Station content definitions
-const STATION_CONTENT: Record<string, StationContent> = {
-  hero: {
-    id: "hero",
-    title: "DESARROLLO DE ACTIVOS DIGITALES",
-    subtitle: "Que escalan tu negocio",
-    description: "Ingeniería de sistemas aplicada al desarrollo web. Arquitecturas robustas para soportar crecimiento exponencial.",
-    buttons: [
-      { label: "CONSULTORÍA GRATIS", icon: MessageCircle, url: "https://wa.me/573006779183?text=Hola%20Juan%20Diego,%20vengo%20de%20tu%20web%20Novacode%20y%20quiero%20una%20consultor%C3%ADa", primary: true },
-      { label: "VER PROYECTOS", icon: Rocket, url: "#proyectos", primary: false },
-    ],
-    style: "gold",
-  },
-  diferencial: {
-    id: "diferencial",
-    title: "TECNOLOGÍA AVANZADA",
-    subtitle: "Para problemas reales",
-    description: "Stack moderno diseñado para rendimiento, escalabilidad y experiencias excepcionales.",
-    techs: [
-      { name: "Next.js", icon: "▲", desc: "React framework para producción" },
-      { name: "Prisma", icon: "◈", desc: "ORM type-safe para bases de datos" },
-      { name: "WebP Optimizer", icon: "🖼️", desc: "Compresión inteligente de imágenes" },
-      { name: "IA Integration", icon: "🤖", desc: "Modelos de visión y NLP" },
-    ],
-    style: "purple",
-  },
-  proyectos: {
-    id: "proyectos",
-    title: "PROYECTOS DESTACADOS",
-    subtitle: "Soluciones que generan impacto",
-    projects: [
-      { 
-        name: "Mi Subsidio Ya", 
-        desc: "Portal líder en simulaciones de subsidio de vivienda en Colombia. 50K+ usuarios mensuales.",
-        tags: ["Next.js", "PostgreSQL", "AWS"],
-        highlight: false,
-      },
-      { 
-        name: "Next Nurse Go", 
-        desc: "Plataforma web enfocada en el sector de salud y educación médica, desarrollada con alto rendimiento y SEO optimizado.",
-        tags: ["Next.js", "Tailwind CSS", "SEO"],
-        highlight: true,
-      },
-      { 
-        name: "Novacode Engine", 
-        desc: "Marca y ecosistema de desarrollo web independiente enfocado en ingeniería de sistemas y arquitecturas robustas.",
-        tags: ["Next.js", "TypeScript", "Fullstack"],
-        highlight: false,
-      },
-      { 
-        name: "Personal Shortener", 
-        desc: "Gestión inteligente de enlaces con analytics avanzado y API REST.",
-        tags: ["Node.js", "Redis", "Vercel"],
-        highlight: false,
-      },
-    ],
-    style: "blue",
-  },
-  perfil: {
-    id: "perfil",
-    title: "INGENIERÍA CON MENTALIDAD DE NEGOCIO",
-    subtitle: "Más que código, estrategia digital",
-    profile: {
-      name: "Juan Diego Mahecha",
-      role: "Founder & Lead Developer",
-      semestre: "Noveno Semestre Ing. Sistemas",
-      location: "Bogotá, Colombia",
-    },
-    ecosystem: [
-      { name: "Novacode", role: "Desarrollo Web & software" },
-      { name: "Dukes", role: "Perfumería Virtual" },
-    ],
-    style: "orange",
-  },
-  cierre: {
-    id: "cierre",
-    title: "¿EMPEZAMOS A CONSTRUIR?",
-    subtitle: "Tu proyecto merece tecnología de clase mundial",
-    cta: {
-      text: "🚀 INICIAR MI PROYECTO AHORA",
-      url: "https://wa.me/573006779183?text=Hola%20Juan%20Diego,%20vengo%20de%20tu%20web%20Novacode%20y%20quiero%20una%20consultor%C3%ADa",
-    },
-    benefits: [
-      "Primera consultoría gratuita",
-      "Presupuesto en 24 horas",
-      "Garantía de satisfacción",
-    ],
-    style: "green",
-  },
+// Mapas de iconos — los datos viven en constantes, aquí solo render
+const BUTTON_ICONS: Record<PanelButtonIcon, LucideIcon> = {
+  whatsapp: MessageCircle,
+  rocket: Rocket,
+  external: ExternalLink,
+  mail: Mail,
 };
 
-export function StationPanels({ vehiclePosition, activeStation, onClose }: StationPanelsProps) {
+const STACK_ICONS: Record<StackIcon, LucideIcon> = {
+  code: Code2,
+  server: Server,
+  cloud: Cloud,
+  gauge: Gauge,
+};
+
+const SOCIAL_ICONS: Record<SocialIcon, LucideIcon> = {
+  github: Github,
+  instagram: Instagram,
+  mail: Mail,
+  globe: Globe,
+  linkedin: Github,
+  external: ExternalLink,
+};
+
+const STYLE_COLORS: Record<PanelStyle, { primary: string; bg: string; border: string }> = {
+  gold: { primary: "#D4AF37", bg: "rgba(212, 175, 55, 0.1)", border: "#D4AF37" },
+  purple: { primary: "#9B59B6", bg: "rgba(155, 89, 182, 0.1)", border: "#9B59B6" },
+  blue: { primary: "#3498DB", bg: "rgba(52, 152, 219, 0.1)", border: "#3498DB" },
+  orange: { primary: "#E67E22", bg: "rgba(230, 126, 34, 0.1)", border: "#E67E22" },
+  green: { primary: "#25D366", bg: "rgba(37, 211, 102, 0.1)", border: "#25D366" },
+};
+
+export function StationPanels({ activeStation, onClose, onNavigate }: StationPanelsProps) {
   const [visible, setVisible] = useState(false);
-  const [content, setContent] = useState<StationContent | null>(null);
+  const [content, setContent] = useState<StationPanelContent | null>(null);
 
   useEffect(() => {
-    if (activeStation && STATION_CONTENT[activeStation as keyof typeof STATION_CONTENT]) {
-      setContent(STATION_CONTENT[activeStation as keyof typeof STATION_CONTENT]);
+    const panel = activeStation ? STATION_CONTENT[activeStation as keyof typeof STATION_CONTENT] : undefined;
+    if (activeStation && panel) {
+      setContent(panel);
       setVisible(true);
     } else {
       setVisible(false);
@@ -173,23 +95,21 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
     setTimeout(onClose, 300);
   };
 
-  if (!visible || !content) return null;
-
-  const getStyleColors = (style: string) => {
-    switch (style) {
-      case "gold": return { primary: "#D4AF37", bg: "rgba(212, 175, 55, 0.1)", border: "#D4AF37" };
-      case "purple": return { primary: "#9B59B6", bg: "rgba(155, 89, 182, 0.1)", border: "#9B59B6" };
-      case "blue": return { primary: "#3498DB", bg: "rgba(52, 152, 219, 0.1)", border: "#3498DB" };
-      case "orange": return { primary: "#E67E22", bg: "rgba(230, 126, 34, 0.1)", border: "#E67E22" };
-      case "green": return { primary: "#25D366", bg: "rgba(37, 211, 102, 0.1)", border: "#25D366" };
-      default: return { primary: "#D4AF37", bg: "rgba(212, 175, 55, 0.1)", border: "#D4AF37" };
+  const handleButtonClick = (e: React.MouseEvent, button: PanelButton) => {
+    if (button.navigateTo) {
+      e.preventDefault();
+      e.stopPropagation();
+      onNavigate?.(button.navigateTo);
+      handleClose();
     }
   };
 
-  const colors = getStyleColors(content.style);
+  if (!visible || !content) return null;
+
+  const colors = STYLE_COLORS[content.style];
 
   return (
-    <div 
+    <div
       className="station-panel"
       style={{
         position: "fixed",
@@ -229,13 +149,13 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h2 
+          <h2
             className="text-2xl font-bold tracking-tight mb-2"
             style={{ color: colors.primary, fontFamily: "'JetBrains Mono', monospace" }}
           >
             {content.title}
           </h2>
-          <p 
+          <p
             className="text-sm uppercase tracking-widest"
             style={{ color: "rgba(255, 255, 255, 0.6)", fontFamily: "'JetBrains Mono', monospace" }}
           >
@@ -245,73 +165,103 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
 
         {/* Description */}
         {content.description && (
-          <p className="text-base leading-relaxed" style={{ color: "rgba(255, 255, 255, 0.8)" }}>
+          <p className="text-sm leading-relaxed" style={{ color: "rgba(255, 255, 255, 0.8)" }}>
             {content.description}
           </p>
         )}
 
-        {/* HERO Buttons */}
-        {/* TODO: Añadir enlace a sección de proyectos cuando esté disponible */}
+        {/* Buttons (CTA / navegación interna) */}
         {content.buttons && (
           <div className="flex flex-col gap-3">
-            {content.buttons.map((button, i) => (
-              <a
-                key={i}
-                href={button.url === "#proyectos" ? "#" : button.url}
-                target={button.url.startsWith("http") ? "_blank" : undefined}
-                rel={button.url.startsWith("http") ? "noopener noreferrer" : undefined}
-                onClick={button.url === "#proyectos" ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
-                className={`flex items-center justify-center gap-2 px-6 py-4 rounded-lg font-medium transition-all cursor-pointer ${
-                  button.primary
-                    ? "hover:scale-105 hover:shadow-lg"
-                    : "border border-white/30 hover:border-white/60 hover:bg-white/5"
-                }`}
-                style={{
-                  background: button.primary ? colors.primary : "transparent",
-                  color: button.primary ? "#000" : "#fff",
-                  fontFamily: "'JetBrains Mono', monospace",
-                }}
-              >
-                <button.icon className="w-5 h-5" />
-                {button.label}
-              </a>
-            ))}
-          </div>
-        )}
-
-        {/* DIFERENCIAL Tech Stack */}
-        {content.techs && (
-          <div className="grid grid-cols-2 gap-4">
-            {content.techs.map((tech: TechConfig, i: number) => (
-              <div 
-                key={i}
-                className="p-4 rounded-lg border border-white/10 hover:border-white/30 transition-all"
-                style={{ background: "rgba(255, 255, 255, 0.05)" }}
-              >
-                <div 
-                  className="text-2xl mb-2"
-                  style={{ color: colors.primary }}
+            {content.buttons.map((button, i) => {
+              const Icon = BUTTON_ICONS[button.icon];
+              if (button.navigateTo) {
+                return (
+                  <button
+                    key={i}
+                    onClick={(e) => handleButtonClick(e, button)}
+                    className="flex items-center justify-center gap-2 px-6 py-4 rounded-lg font-medium transition-all cursor-pointer border border-white/30 hover:border-white/60 hover:bg-white/5"
+                    style={{
+                      background: "transparent",
+                      color: "#fff",
+                      fontFamily: "'JetBrains Mono', monospace",
+                    }}
+                  >
+                    <Icon className="w-5 h-5" />
+                    {button.label}
+                  </button>
+                );
+              }
+              return (
+                <a
+                  key={i}
+                  href={button.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-center gap-2 px-6 py-4 rounded-lg font-medium transition-all cursor-pointer ${
+                    button.primary
+                      ? "hover:scale-105 hover:shadow-lg"
+                      : "border border-white/30 hover:border-white/60 hover:bg-white/5"
+                  }`}
+                  style={{
+                    background: button.primary ? colors.primary : "transparent",
+                    color: button.primary ? "#000" : "#fff",
+                    fontFamily: "'JetBrains Mono', monospace",
+                  }}
                 >
-                  {tech.icon}
-                </div>
-                <h4 className="font-bold text-sm mb-1" style={{ color: "#fff" }}>
-                  {tech.name}
-                </h4>
-                <p className="text-xs" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
-                  {tech.desc}
-                </p>
-              </div>
-            ))}
+                  <Icon className="w-5 h-5" />
+                  {button.label}
+                </a>
+              );
+            })}
           </div>
         )}
 
-        {/* PROYECTOS Cards */}
+        {/* STACK — categorías con chips tecnológicos */}
+        {content.stack && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {content.stack.map((category: StackCategory) => {
+              const StackIcon = STACK_ICONS[category.icon];
+              return (
+                <div
+                  key={category.id}
+                  className="p-4 rounded-lg border border-white/10 hover:border-white/30 transition-all"
+                  style={{ background: "rgba(255, 255, 255, 0.05)" }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <StackIcon className="w-5 h-5" style={{ color: colors.primary }} />
+                    <h4 className="font-bold text-sm" style={{ color: "#fff" }}>
+                      {category.title}
+                    </h4>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {category.items.map((item) => (
+                      <span
+                        key={item}
+                        className="px-2 py-0.5 text-xs rounded"
+                        style={{
+                          background: colors.bg,
+                          color: colors.primary,
+                          fontFamily: "'JetBrains Mono', monospace",
+                        }}
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* PROYECTOS — tarjetas con enlace externo */}
         {content.projects && (
           <div className="space-y-4">
-            {content.projects.map((project: ProjectConfig, i: number) => (
-              <div 
-                key={i}
-                className={`p-4 rounded-lg border transition-all cursor-pointer project-card ${
+            {content.projects.map((project: ProjectItem) => (
+              <div
+                key={project.id}
+                className={`p-4 rounded-lg border transition-all project-card ${
                   project.highlight ? "ai-highlight" : ""
                 }`}
                 style={{
@@ -319,23 +269,31 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
                   borderColor: project.highlight ? colors.primary : "rgba(255, 255, 255, 0.1)",
                 }}
               >
-                <div className="flex items-start justify-between mb-2">
-                  <h4 className="font-bold" style={{ color: "#fff" }}>
+                <div className="flex items-start justify-between mb-2 gap-2">
+                  <h4 className="font-bold text-sm leading-snug" style={{ color: "#fff" }}>
                     {project.name}
                   </h4>
                   {project.highlight && (
-                    <Sparkles className="w-4 h-4" style={{ color: colors.primary }} />
+                    <Sparkles className="w-4 h-4 shrink-0" style={{ color: colors.primary }} />
                   )}
                 </div>
                 <p className="text-sm mb-3" style={{ color: "rgba(255, 255, 255, 0.7)" }}>
                   {project.desc}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag: string, j: number) => (
-                    <span 
-                      key={j}
+                {project.period && (
+                  <p
+                    className="text-xs mb-3"
+                    style={{ color: "rgba(255, 255, 255, 0.4)", fontFamily: "'JetBrains Mono', monospace" }}
+                  >
+                    {project.period}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
                       className="px-2 py-1 text-xs rounded"
-                      style={{ 
+                      style={{
                         background: colors.bg,
                         color: colors.primary,
                         fontFamily: "'JetBrains Mono', monospace",
@@ -345,63 +303,167 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
                     </span>
                   ))}
                 </div>
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs font-semibold transition-colors hover:underline"
+                  style={{ color: colors.primary, fontFamily: "'JetBrains Mono', monospace" }}
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  {project.urlLabel}
+                </a>
               </div>
             ))}
           </div>
         )}
 
-        {/* PERFIL Profile */}
+        {/* PERFIL — tarjeta, experiencia, formación y enlaces */}
         {content.profile && (
           <div className="space-y-6">
-            <div 
+            <div
               className="p-6 rounded-lg text-center"
               style={{ background: colors.bg, border: `1px solid ${colors.border}` }}
             >
-              <div 
+              <div
                 className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold"
                 style={{ background: colors.primary, color: "#000" }}
               >
-                JM
+                {content.profile.initials}
               </div>
               <h3 className="text-xl font-bold mb-1" style={{ color: "#fff" }}>
                 {content.profile.name}
               </h3>
-              <p className="text-sm mb-1" style={{ color: colors.primary }}>
+              <p className="text-sm mb-2 leading-snug" style={{ color: colors.primary }}>
                 {content.profile.role}
               </p>
               <p className="text-xs" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
-                {content.profile.semestre} • {content.profile.location}
+                {content.profile.educationStatus} • {content.profile.location}
               </p>
             </div>
 
-            <div>
-              <h4 className="text-sm font-bold mb-3 uppercase tracking-wider" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
-                Ecosistema
-              </h4>
-              <div className="space-y-2">
-                {content.ecosystem?.map((item: EcosystemItem, i: number) => (
-                  <div 
-                    key={i}
-                    className="flex items-center justify-between p-3 rounded-lg"
-                    style={{ background: "rgba(255, 255, 255, 0.05)" }}
-                  >
-                    <span className="font-medium" style={{ color: "#fff" }}>
-                      {item.name}
-                    </span>
-                    <span className="text-xs" style={{ color: "rgba(255, 255, 255, 0.5)" }}>
-                      {item.role}
-                    </span>
-                  </div>
-                ))}
+            {/* Experiencia profesional */}
+            {content.experience && (
+              <div>
+                <h4
+                  className="text-sm font-bold mb-3 uppercase tracking-wider"
+                  style={{ color: "rgba(255, 255, 255, 0.6)" }}
+                >
+                  Experiencia
+                </h4>
+                <div className="space-y-4">
+                  {content.experience.map((job: ExperienceItem) => (
+                    <div
+                      key={job.id}
+                      className="p-4 rounded-lg"
+                      style={{ background: "rgba(255, 255, 255, 0.05)" }}
+                    >
+                      <div className="flex items-baseline justify-between gap-2 mb-1 flex-wrap">
+                        <span className="font-medium text-sm" style={{ color: "#fff" }}>
+                          {job.role}
+                        </span>
+                        <span
+                          className="text-xs whitespace-nowrap"
+                          style={{ color: colors.primary, fontFamily: "'JetBrains Mono', monospace" }}
+                        >
+                          {job.period}
+                        </span>
+                      </div>
+                      <p className="text-xs mb-2" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
+                        {job.company} • {job.mode}
+                      </p>
+                      <p className="text-xs mb-2 leading-relaxed" style={{ color: "rgba(255, 255, 255, 0.7)" }}>
+                        {job.summary}
+                      </p>
+                      <ul className="space-y-1">
+                        {job.highlights.map((highlight, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2 text-xs"
+                            style={{ color: "rgba(255, 255, 255, 0.6)" }}
+                          >
+                            <span style={{ color: colors.primary }}>▸</span>
+                            <span>{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Formación académica y certificaciones */}
+            {content.education && (
+              <div>
+                <h4
+                  className="text-sm font-bold mb-3 uppercase tracking-wider"
+                  style={{ color: "rgba(255, 255, 255, 0.6)" }}
+                >
+                  Formación & Certificaciones
+                </h4>
+                <div className="space-y-2">
+                  {content.education.map((item: EducationItem) => (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-lg"
+                      style={{ background: "rgba(255, 255, 255, 0.05)" }}
+                    >
+                      <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                        <span className="font-medium text-xs" style={{ color: "#fff" }}>
+                          {item.title}
+                        </span>
+                        <span
+                          className="text-xs px-2 py-0.5 rounded whitespace-nowrap"
+                          style={{ background: colors.bg, color: colors.primary }}
+                        >
+                          {item.status}
+                        </span>
+                      </div>
+                      <p className="text-xs mt-1" style={{ color: "rgba(255, 255, 255, 0.5)" }}>
+                        {item.institution}
+                        {item.period ? ` • ${item.period}` : ""}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Enlaces directos */}
+            {content.links && (
+              <div className="space-y-2">
+                {content.links.map((link: SocialLink) => {
+                  const LinkIcon = SOCIAL_ICONS[link.icon];
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 p-3 rounded-lg transition-all hover:bg-white/10"
+                      style={{ background: "rgba(255, 255, 255, 0.05)" }}
+                    >
+                      <LinkIcon className="w-4 h-4 shrink-0" style={{ color: colors.primary }} />
+                      <span className="text-sm" style={{ color: "rgba(255, 255, 255, 0.8)" }}>
+                        {link.label}
+                      </span>
+                      <ExternalLink
+                        className="w-3.5 h-3.5 ml-auto shrink-0"
+                        style={{ color: "rgba(255, 255, 255, 0.4)" }}
+                      />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* CIERRE CTA */}
+        {/* CIERRE — CTA + beneficios + contacto directo */}
         {content.cta && (
           <div className="space-y-6">
-            <div 
+            <div
               className="p-6 rounded-lg text-center"
               style={{ background: colors.bg, border: `2px solid ${colors.border}` }}
             >
@@ -420,7 +482,7 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
                 }}
               >
                 <MessageCircle className="w-6 h-6" />
-                {content.cta.text}
+                {content.cta.label}
               </a>
             </div>
 
@@ -434,6 +496,35 @@ export function StationPanels({ vehiclePosition, activeStation, onClose }: Stati
                 </div>
               ))}
             </div>
+
+            {content.links && (
+              <div className="space-y-2">
+                <h4
+                  className="text-sm font-bold uppercase tracking-wider"
+                  style={{ color: "rgba(255, 255, 255, 0.6)" }}
+                >
+                  Contacto directo
+                </h4>
+                {content.links.map((link: SocialLink) => {
+                  const LinkIcon = SOCIAL_ICONS[link.icon];
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="flex items-center gap-3 p-3 rounded-lg transition-all hover:bg-white/10"
+                      style={{ background: "rgba(255, 255, 255, 0.05)" }}
+                    >
+                      <LinkIcon className="w-4 h-4 shrink-0" style={{ color: colors.primary }} />
+                      <span className="text-sm truncate" style={{ color: "rgba(255, 255, 255, 0.8)" }}>
+                        {link.label}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
